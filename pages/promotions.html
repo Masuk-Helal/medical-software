@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Promotions — MediCare</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/style.css"/>
+  <style>
+    .patient-row { transition: background 0.12s; }
+    .patient-row:hover { background: #f0fdfa; }
+    .patient-row input[type="checkbox"]:checked ~ .row-content .row-name { color: #0d9488; }
+    .custom-check { accent-color: #0d9488; }
+    #char-count { transition: color 0.2s; }
+  </style>
+</head>
+<body class="bg-gray-100 flex h-screen overflow-hidden">
+
+  <div id="sidebar-slot"></div>
+
+  <main class="flex-1 flex flex-col overflow-hidden">
+    <div id="header-slot"></div>
+
+    <div class="flex-1 overflow-y-auto lg:overflow-hidden p-6 page-content flex flex-col gap-5">
+
+      <!-- Page Header -->
+      <div class="flex items-center justify-between flex-shrink-0 gap-3 flex-wrap">
+        <div>
+          <h1 class="text-xl font-bold text-gray-800">Promotions</h1>
+          <p class="text-sm text-gray-500 mt-0.5">Compose and send messages to patients</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs bg-white border border-gray-200 rounded-xl px-3 py-2 shadow-sm text-gray-500">
+          <span id="selected-summary">0 patients selected</span>
+        </div>
+      </div>
+
+      <!-- Main 2-column layout -->
+      <div class="flex-1 lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- â”€â”€ Left: Compose â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col lg:overflow-hidden">
+
+          <!-- Compose Header -->
+          <div class="px-5 py-4 border-b border-gray-100 flex-shrink-0">
+            <h2 class="text-sm font-semibold text-gray-800">Compose Message</h2>
+            <p class="text-xs text-gray-400 mt-0.5">Write your promotion or announcement</p>
+          </div>
+
+          <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+
+            <!-- Subject -->
+            <div class="flex flex-col gap-1">
+              <label class="text-xs font-medium text-gray-600">Subject / Title *</label>
+              <input id="promo-subject" type="text" placeholder="e.g. Free Health Camp – June 2028"
+                class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+            </div>
+
+            <!-- Channel -->
+            <div class="flex flex-col gap-1">
+              <label class="text-xs font-medium text-gray-600">Send Via</label>
+              <div class="flex gap-2">
+                <label class="flex-1 flex items-center justify-center gap-2 border border-gray-200 rounded-xl py-2 cursor-pointer has-[:checked]:border-teal-500 has-[:checked]:bg-teal-50 transition-all">
+                  <input type="radio" name="channel" value="SMS" checked class="custom-check w-3.5 h-3.5"/>
+                  <span class="text-xs font-medium text-gray-700">
+                    <svg class="w-3.5 h-3.5 inline -mt-0.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                    SMS
+                  </span>
+                </label>
+                <label class="flex-1 flex items-center justify-center gap-2 border border-gray-200 rounded-xl py-2 cursor-pointer has-[:checked]:border-teal-500 has-[:checked]:bg-teal-50 transition-all">
+                  <input type="radio" name="channel" value="Email" class="custom-check w-3.5 h-3.5"/>
+                  <span class="text-xs font-medium text-gray-700">
+                    <svg class="w-3.5 h-3.5 inline -mt-0.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    Email
+                  </span>
+                </label>
+                <label class="flex-1 flex items-center justify-center gap-2 border border-gray-200 rounded-xl py-2 cursor-pointer has-[:checked]:border-teal-500 has-[:checked]:bg-teal-50 transition-all">
+                  <input type="radio" name="channel" value="Both" class="custom-check w-3.5 h-3.5"/>
+                  <span class="text-xs font-medium text-gray-700">
+                    <svg class="w-3.5 h-3.5 inline -mt-0.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                    Both
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Category Tag -->
+            <div class="flex flex-col gap-1">
+              <label class="text-xs font-medium text-gray-600">Promotion Category</label>
+              <select id="promo-category"
+                class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50 text-gray-700">
+                <option value="">— Select category —</option>
+                <option>Health Camp</option>
+                <option>Discount Offer</option>
+                <option>Appointment Reminder</option>
+                <option>Lab Package</option>
+                <option>Vaccination Drive</option>
+                <option>New Service</option>
+                <option>General Announcement</option>
+              </select>
+            </div>
+
+            <!-- Message textarea -->
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-medium text-gray-600">Message *</label>
+                <span id="char-count" class="text-xs text-gray-400">0 / 500</span>
+              </div>
+              <textarea id="promo-message" rows="7"
+                placeholder="Write your promotional message here…&#10;&#10;Example:&#10;Dear [Patient Name],&#10;We are pleased to announce a FREE health camp on 20th June 2028. Book your slot today!"
+                maxlength="500"
+                class="px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50 resize-none leading-relaxed"></textarea>
+            </div>
+
+            <!-- Quick templates -->
+            <div class="flex flex-col gap-1">
+              <label class="text-xs font-medium text-gray-600">Quick Templates</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="applyTemplate('health')"
+                  class="text-left px-3 py-2 border border-gray-200 hover:border-teal-300 hover:bg-teal-50 rounded-xl text-xs text-gray-600 hover:text-teal-700 transition-all">
+                  ðŸ¥ Health Camp
+                </button>
+                <button onclick="applyTemplate('discount')"
+                  class="text-left px-3 py-2 border border-gray-200 hover:border-teal-300 hover:bg-teal-50 rounded-xl text-xs text-gray-600 hover:text-teal-700 transition-all">
+                  ðŸ’Š Discount Offer
+                </button>
+                <button onclick="applyTemplate('reminder')"
+                  class="text-left px-3 py-2 border border-gray-200 hover:border-teal-300 hover:bg-teal-50 rounded-xl text-xs text-gray-600 hover:text-teal-700 transition-all">
+                  ðŸ“… Appointment Reminder
+                </button>
+                <button onclick="applyTemplate('vaccine')"
+                  class="text-left px-3 py-2 border border-gray-200 hover:border-teal-300 hover:bg-teal-50 rounded-xl text-xs text-gray-600 hover:text-teal-700 transition-all">
+                  ðŸ’‰ Vaccination Drive
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Send Button -->
+          <div class="px-5 py-4 border-t border-gray-100 flex-shrink-0 space-y-3">
+            <div id="send-info" class="hidden items-center gap-2 text-xs text-teal-700 bg-teal-50 border border-teal-100 rounded-xl px-3 py-2.5">
+              <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span id="send-info-text"></span>
+            </div>
+            <button id="send-btn"
+              class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+              Send Promotion
+            </button>
+          </div>
+        </div>
+
+        <!-- â”€â”€ Right: Patient List â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col lg:overflow-hidden">
+
+          <!-- List Header -->
+          <div class="px-5 py-4 border-b border-gray-100 flex-shrink-0">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-sm font-semibold text-gray-800">Select Recipients</h2>
+                <p class="text-xs text-gray-400 mt-0.5">Choose patients to receive this promotion</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="checked-count" class="text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-100 px-2.5 py-1 rounded-full">0 selected</span>
+                <button id="select-all-btn" onclick="toggleSelectAll()"
+                  class="text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-colors">
+                  Select All
+                </button>
+              </div>
+            </div>
+
+            <!-- Search + Category Filter -->
+            <div class="flex gap-2">
+              <div class="relative flex-1">
+                <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input id="patient-search" type="text" placeholder="Search patients…"
+                  class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+              </div>
+              <select id="cat-filter"
+                class="px-3 py-2 border border-gray-200 rounded-xl text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50">
+                <option value="">All Departments</option>
+                <option>Cardiology</option><option>Neurology</option><option>Orthopedics</option>
+                <option>Pediatrics</option><option>Oncology</option><option>General Medicine</option>
+                <option>Emergency</option><option>ICU</option><option>Gynecology</option><option>Dermatology</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Column Labels -->
+          <div class="px-5 py-2 bg-gray-50 border-b border-gray-100 flex items-center gap-4 flex-shrink-0">
+            <div class="w-5"></div>
+            <p class="flex-1 text-xs font-semibold text-gray-400 uppercase tracking-wide">Patient</p>
+            <p class="hidden sm:block w-36 text-xs font-semibold text-gray-400 uppercase tracking-wide">Mobile</p>
+            <p class="hidden sm:block w-32 text-xs font-semibold text-gray-400 uppercase tracking-wide">Category</p>
+          </div>
+
+          <!-- Patient Rows -->
+          <div class="flex-1 overflow-y-auto divide-y divide-gray-50" id="patient-list"></div>
+
+          <!-- Footer -->
+          <div class="px-5 py-3 border-t border-gray-100 flex-shrink-0 flex items-center justify-between">
+            <p id="list-count" class="text-xs text-gray-400"></p>
+            <button onclick="clearSelection()" class="text-xs text-gray-400 hover:text-rose-500 transition-colors">Clear selection</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- â”€â”€ Success Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <div id="success-modal"
+    class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-8 flex flex-col items-center text-center">
+      <div class="w-16 h-16 bg-teal-100 rounded-2xl flex items-center justify-center mb-4">
+        <svg class="w-8 h-8 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+      </div>
+      <h3 class="text-lg font-bold text-gray-800 mb-1">Promotion Sent!</h3>
+      <p id="success-msg" class="text-sm text-gray-500 mb-6"></p>
+      <button onclick="document.getElementById('success-modal').classList.add('hidden'); document.body.style.overflow='';"
+        class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-xl transition-colors">
+        Done
+      </button>
+    </div>
+  </div>
+
+  <script>const BASE = '../';</script>
+  <script src="../assets/js/patients-data.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    // â”€â”€ Constants â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    const AVATAR_BG = ['bg-teal-500','bg-blue-500','bg-purple-500','bg-rose-500','bg-orange-500','bg-indigo-500','bg-cyan-500','bg-emerald-500'];
+    const DEPT_COLOR = {
+      Cardiology:'bg-rose-100 text-rose-700',   Neurology:'bg-purple-100 text-purple-700',
+      Orthopedics:'bg-orange-100 text-orange-700', Pediatrics:'bg-blue-100 text-blue-700',
+      Oncology:'bg-pink-100 text-pink-700',     'General Medicine':'bg-teal-100 text-teal-700',
+      Emergency:'bg-red-100 text-red-700',      ICU:'bg-red-200 text-red-900',
+      Gynecology:'bg-fuchsia-100 text-fuchsia-700', Dermatology:'bg-amber-100 text-amber-700',
+    };
+
+    const TEMPLATES = {
+      health:   { subject:'Free Health Camp – June 2028',      msg:'Dear Patient,\n\nWe are pleased to invite you to our FREE Health Camp on 20th June 2028 at MediCare Hospital.\n\nServices include: Blood tests, BP check, BMI screening, and free consultation.\n\nBook your slot: Call +1 (555) 000-1234\n\nWarm regards,\nMediCare Team' },
+      discount: { subject:'Exclusive 20% Discount on Lab Tests', msg:'Dear Patient,\n\nAs a valued patient, enjoy a 20% discount on all laboratory tests this month!\n\nOffer valid: 1st – 30th June 2028\nPresent this message at the billing counter.\n\nStay healthy,\nMediCare Team' },
+      reminder: { subject:'Appointment Reminder',              msg:'Dear Patient,\n\nThis is a friendly reminder that you have an upcoming appointment at MediCare Hospital.\n\nPlease arrive 15 minutes early. For rescheduling, call us at +1 (555) 000-1234.\n\nThank you,\nMediCare Team' },
+      vaccine:  { subject:'Vaccination Drive – Register Now',  msg:'Dear Patient,\n\nMediCare Hospital is organising a Vaccination Drive on 25th June 2028.\n\nAvailable vaccines: Flu, Hepatitis B, COVID Booster.\n\nRegistration is FREE. Walk-ins welcome.\n\nBe safe, be vaccinated!\nMediCare Team' },
+    };
+
+    function avatarBg(name)  { return AVATAR_BG[name.charCodeAt(0) % AVATAR_BG.length]; }
+    function initials(name)  { return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+
+    // â”€â”€ Template apply â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function applyTemplate(key) {
+      const t = TEMPLATES[key];
+      document.getElementById('promo-subject').value = t.subject;
+      document.getElementById('promo-message').value = t.msg;
+      updateCharCount();
+    }
+
+    // â”€â”€ Char counter â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function updateCharCount() {
+      const len = document.getElementById('promo-message').value.length;
+      const el  = document.getElementById('char-count');
+      el.textContent = `${len} / 500`;
+      el.className   = `text-xs ${len > 450 ? 'text-rose-500 font-semibold' : len > 350 ? 'text-orange-500' : 'text-gray-400'}`;
+    }
+
+    // â”€â”€ Patient list render â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    let visibleIds = PATIENTS.map(p => p.id);
+
+    function renderPatients(list) {
+      visibleIds = list.map(p => p.id);
+      document.getElementById('list-count').textContent = `Showing ${list.length} of ${PATIENTS.length} patients`;
+
+      document.getElementById('patient-list').innerHTML = list.map(p => {
+        const deptCls = DEPT_COLOR[p.department] || 'bg-gray-100 text-gray-600';
+        return `
+          <label class="patient-row flex items-center gap-4 px-5 py-3 cursor-pointer" for="chk-${p.id}">
+            <input type="checkbox" id="chk-${p.id}" value="${p.id}"
+              class="custom-check w-4 h-4 rounded flex-shrink-0"
+              onchange="onCheckChange()"/>
+            <div class="w-8 h-8 rounded-xl ${avatarBg(p.name)} flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+              ${initials(p.name)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-gray-800 leading-tight">${p.name}</p>
+              <p class="text-xs text-gray-400">${p.id}</p>
+            </div>
+            <p class="hidden sm:block w-36 text-sm text-gray-600 flex-shrink-0">${p.mobile}</p>
+            <div class="hidden sm:block w-32 flex-shrink-0">
+              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium ${deptCls}">${p.department}</span>
+            </div>
+          </label>`;
+      }).join('');
+
+      updateSendInfo();
+    }
+
+    // â”€â”€ Selection helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function getChecked() {
+      return [...document.querySelectorAll('#patient-list input[type="checkbox"]:checked')].map(c => c.value);
+    }
+
+    function onCheckChange() {
+      const count  = getChecked().length;
+      const allVis = visibleIds.length;
+      document.getElementById('checked-count').textContent = `${count} selected`;
+      document.getElementById('selected-summary').textContent = `${count} patient${count !== 1 ? 's' : ''} selected`;
+      document.getElementById('select-all-btn').textContent = count === allVis && allVis > 0 ? 'Deselect All' : 'Select All';
+      updateSendInfo();
+    }
+
+    function toggleSelectAll() {
+      const checks = [...document.querySelectorAll('#patient-list input[type="checkbox"]')];
+      const allChecked = checks.every(c => c.checked);
+      checks.forEach(c => c.checked = !allChecked);
+      onCheckChange();
+    }
+
+    function clearSelection() {
+      document.querySelectorAll('#patient-list input[type="checkbox"]').forEach(c => c.checked = false);
+      onCheckChange();
+    }
+
+    function updateSendInfo() {
+      const count   = getChecked().length;
+      const infoEl  = document.getElementById('send-info');
+      const channel = document.querySelector('input[name="channel"]:checked')?.value || 'SMS';
+      if (count > 0) {
+        infoEl.classList.remove('hidden');
+        infoEl.classList.add('flex');
+        document.getElementById('send-info-text').textContent =
+          `${count} patient${count !== 1 ? 's' : ''} will receive this via ${channel}`;
+      } else {
+        infoEl.classList.add('hidden');
+        infoEl.classList.remove('flex');
+      }
+    }
+
+    // â”€â”€ Filter â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function applyPatientFilter() {
+      const search = document.getElementById('patient-search').value.toLowerCase().trim();
+      const cat    = document.getElementById('cat-filter').value;
+      const list   = PATIENTS.filter(p => {
+        const matchSearch = !search || p.name.toLowerCase().includes(search) || p.id.toLowerCase().includes(search);
+        const matchCat    = !cat   || p.department === cat;
+        return matchSearch && matchCat;
+      });
+      renderPatients(list);
+    }
+
+    // â”€â”€ Send â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    document.getElementById('send-btn').addEventListener('click', () => {
+      const subject  = document.getElementById('promo-subject').value.trim();
+      const message  = document.getElementById('promo-message').value.trim();
+      const channel  = document.querySelector('input[name="channel"]:checked')?.value || 'SMS';
+      const selected = getChecked();
+
+      if (!subject)          { highlight('promo-subject'); return; }
+      if (!message)          { highlight('promo-message'); return; }
+      if (!selected.length)  { showToast('Select at least one patient.', 'error'); return; }
+
+      // TODO: POST to backend with { subject, message, channel, patientIds: selected }
+      document.getElementById('success-msg').textContent =
+        `"${subject}" sent to ${selected.length} patient${selected.length !== 1 ? 's' : ''} via ${channel}.`;
+      document.getElementById('success-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      clearSelection();
+    });
+
+    function highlight(id) {
+      const el = document.getElementById(id);
+      el.classList.add('ring-2','ring-rose-400');
+      el.focus();
+      setTimeout(() => el.classList.remove('ring-2','ring-rose-400'), 2000);
+    }
+
+    // â”€â”€ Toast â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function showToast(msg, type = 'success') {
+      const isErr = type === 'error';
+      const t = document.createElement('div');
+      t.className = `fixed bottom-6 right-6 ${isErr ? 'bg-rose-700' : 'bg-gray-900'} text-white text-sm font-medium px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 z-50`;
+      t.style.animation = 'fadeIn 0.3s ease';
+      t.innerHTML = `
+        <div class="w-6 h-6 ${isErr ? 'bg-rose-500' : 'bg-teal-500'} rounded-full flex items-center justify-center flex-shrink-0">
+          <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            ${isErr ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>' : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>'}
+          </svg>
+        </div>${msg}`;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 4000);
+    }
+
+    // â”€â”€ channel change updates info â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    document.querySelectorAll('input[name="channel"]').forEach(r =>
+      r.addEventListener('change', updateSendInfo));
+
+    // â”€â”€ Init â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    document.addEventListener('DOMContentLoaded', () => {
+      renderPatients(PATIENTS);
+      document.getElementById('promo-message').addEventListener('input', updateCharCount);
+      document.getElementById('patient-search').addEventListener('input', applyPatientFilter);
+      document.getElementById('cat-filter').addEventListener('change', applyPatientFilter);
+    });
+  </script>
+</body>
+</html>

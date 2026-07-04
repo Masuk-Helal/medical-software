@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Attendance — MediCare</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/style.css"/>
+</head>
+<body class="bg-gray-100 flex h-screen overflow-hidden">
+
+  <div id="sidebar-slot"></div>
+
+  <main class="flex-1 flex flex-col overflow-hidden">
+    <div id="header-slot"></div>
+
+    <div class="flex-1 overflow-y-auto overflow-x-hidden p-6 page-content">
+
+      <!-- Page Header -->
+      <div class="flex items-center justify-between gap-3 mb-5 flex-wrap">
+        <div>
+          <h1 class="text-xl font-bold text-gray-800">Attendance</h1>
+          <p class="text-sm text-gray-500 mt-0.5">Track and manage daily attendance for all employees</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="category-chip" class="hidden items-center gap-2 bg-indigo-50 text-indigo-700 text-xs font-medium pl-3 pr-2 py-1.5 rounded-full"></span>
+          <input id="attendance-date" type="date"
+            class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-5">
+        <div class="stat-card bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+          <div class="w-10 h-10 bg-teal-100 rounded-xl flex items-center justify-center mb-3">
+            <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <p class="text-2xl font-bold text-gray-800" id="stat-present">0</p>
+          <p class="text-xs text-gray-500 mt-1">Present</p>
+        </div>
+        <div class="stat-card bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+          <div class="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center mb-3">
+            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <p class="text-2xl font-bold text-gray-800" id="stat-late">0</p>
+          <p class="text-xs text-gray-500 mt-1">Late</p>
+        </div>
+        <div class="stat-card bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+          <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center mb-3">
+            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <p class="text-2xl font-bold text-gray-800" id="stat-halfday">0</p>
+          <p class="text-xs text-gray-500 mt-1">Half Day</p>
+        </div>
+        <div class="stat-card bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+          <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center mb-3">
+            <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+          <p class="text-2xl font-bold text-gray-800" id="stat-leave">0</p>
+          <p class="text-xs text-gray-500 mt-1">On Leave</p>
+        </div>
+        <div class="stat-card bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+          <div class="w-10 h-10 bg-rose-100 rounded-xl flex items-center justify-center mb-3">
+            <svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+          </div>
+          <p class="text-2xl font-bold text-gray-800" id="stat-absent">0</p>
+          <p class="text-xs text-gray-500 mt-1">Absent</p>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm px-4 py-3 flex items-center gap-3 mb-4 flex-wrap">
+        <div class="relative flex-1 min-w-48">
+          <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input id="search-input" type="text" placeholder="Search by name, role, or ID…"
+            class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+        </div>
+        <select id="filter-dept" class="px-3 py-2 border border-gray-200 rounded-xl text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50">
+          <option value="">All Departments</option>
+          <option>Cardiology</option><option>Neurology</option><option>Orthopedics</option>
+          <option>Oncology</option><option>Gynecology</option><option>Pediatrics</option>
+          <option>Emergency</option><option>ICU</option><option>General Medicine</option>
+          <option>Pathology</option><option>Radiology</option><option>Pharmacy</option>
+          <option>Rehabilitation</option><option>Administration</option><option>Finance</option>
+        </select>
+        <select id="filter-status" class="px-3 py-2 border border-gray-200 rounded-xl text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50">
+          <option value="">All Status</option>
+          <option>Present</option><option>Late</option><option>Half Day</option><option>On Leave</option><option>Absent</option>
+        </select>
+        <span id="result-count" class="text-xs text-gray-400 whitespace-nowrap ml-auto"></span>
+      </div>
+
+      <!-- Attendance Table -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-100">
+              <th data-sort="name" class="sortable-th text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer select-none">Employee <span class="sort-arrow"></span></th>
+              <th data-sort="department" class="sortable-th text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer select-none">Department <span class="sort-arrow"></span></th>
+              <th data-sort="shift" class="sortable-th text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer select-none">Shift <span class="sort-arrow"></span></th>
+              <th data-sort="checkIn" class="sortable-th text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer select-none">Check In <span class="sort-arrow"></span></th>
+              <th data-sort="checkOut" class="sortable-th text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer select-none">Check Out <span class="sort-arrow"></span></th>
+              <th data-sort="hours" class="sortable-th text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer select-none">Hours <span class="sort-arrow"></span></th>
+              <th data-sort="status" class="sortable-th text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide cursor-pointer select-none">Status <span class="sort-arrow"></span></th>
+              <th class="px-4 py-3"></th>
+            </tr>
+          </thead>
+          <tbody id="attendance-tbody"></tbody>
+        </table>
+        </div>
+        <div id="empty-state" class="hidden flex flex-col items-center justify-center py-16 text-center">
+          <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mb-3">
+            <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <p class="text-sm font-medium text-gray-500">No records found</p>
+          <p class="text-xs text-gray-400 mt-1">Try adjusting your search or filters</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- â”€â”€ Edit Attendance Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <div id="edit-attendance-modal"
+    class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0">
+        <div>
+          <h2 class="text-base font-bold text-gray-800">Edit Attendance</h2>
+          <p id="edit-emp-name" class="text-xs text-gray-400 mt-0.5"></p>
+        </div>
+        <button id="close-edit-modal" class="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto px-6 py-5">
+        <form id="edit-attendance-form" class="space-y-4">
+          <input type="hidden" id="edit-emp-id"/>
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-medium text-gray-600">Status</label>
+            <select id="edit-status" class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50 text-gray-700">
+              <option>Present</option><option>Late</option><option>Half Day</option><option>On Leave</option><option>Absent</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1">
+              <label class="text-xs font-medium text-gray-600">Check In</label>
+              <input id="edit-checkin" type="time"
+                class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-xs font-medium text-gray-600">Check Out</label>
+              <input id="edit-checkout" type="time"
+                class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-100 flex-shrink-0">
+        <button id="cancel-edit-attendance" class="px-5 py-2 text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">Cancel</button>
+        <button id="submit-edit-attendance" class="px-5 py-2 text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 rounded-xl transition-colors shadow-sm flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- â”€â”€ Attendance History Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <div id="history-modal"
+    class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col">
+
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0">
+        <div id="history-emp-header" class="flex items-center gap-3"></div>
+        <div class="flex items-center gap-2">
+          <select id="history-month-select"
+            class="px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"></select>
+          <select id="history-year-select"
+            class="px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"></select>
+          <button id="close-history-modal" class="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center transition-colors">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="px-6 pt-4 flex-shrink-0">
+        <!-- Month nav -->
+        <div class="flex items-center justify-between mb-4">
+          <button id="history-prev-month" class="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center transition-colors">
+            <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <p id="history-month-label" class="text-sm font-bold text-gray-800"></p>
+          <button id="history-next-month" class="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center transition-colors">
+            <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- Summary chips -->
+        <div id="history-summary" class="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-4"></div>
+      </div>
+
+      <div class="overflow-y-auto px-6 pb-5 flex-1">
+        <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-100 sticky top-0">
+              <th class="text-left px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Date</th>
+              <th class="text-left px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
+              <th class="text-left px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Check In</th>
+              <th class="text-left px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Check Out</th>
+              <th class="text-left px-3 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Hours</th>
+              <th class="px-3 py-2.5"></th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- â”€â”€ Edit Day Modal (nested, on top of History) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <div id="edit-day-modal"
+    class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0">
+        <div>
+          <h2 class="text-base font-bold text-gray-800">Edit Attendance</h2>
+          <p id="edit-day-date" class="text-xs text-gray-400 mt-0.5"></p>
+        </div>
+        <button id="close-edit-day-modal" class="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto px-6 py-5">
+        <form id="edit-day-form" class="space-y-4">
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-medium text-gray-600">Status</label>
+            <select id="edit-day-status" class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50 text-gray-700">
+              <option>Present</option><option>Late</option><option>Half Day</option><option>On Leave</option><option>Absent</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1">
+              <label class="text-xs font-medium text-gray-600">Check In</label>
+              <input id="edit-day-checkin" type="time"
+                class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-xs font-medium text-gray-600">Check Out</label>
+              <input id="edit-day-checkout" type="time"
+                class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-100 flex-shrink-0">
+        <button id="cancel-edit-day" class="px-5 py-2 text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">Cancel</button>
+        <button id="submit-edit-day" class="px-5 py-2 text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 rounded-xl transition-colors shadow-sm flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>const BASE = '../';</script>
+  <script src="../assets/js/patients-data.js"></script>
+  <script src="../assets/js/employees-data.js"></script>
+  <script src="../assets/js/attendance-data.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    // â”€â”€ Constants â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    const AVATAR_BG = ['bg-teal-500','bg-blue-500','bg-purple-500','bg-rose-500','bg-orange-500','bg-indigo-500','bg-cyan-500','bg-emerald-500','bg-pink-500','bg-amber-500'];
+
+    const ATT_STATUS_CFG = {
+      Present:    { cls: 'bg-teal-50 text-teal-700 ring-1 ring-teal-200',     dot: 'bg-teal-500' },
+      Late:       { cls: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200', dot: 'bg-amber-500' },
+      'Half Day': { cls: 'bg-blue-50 text-blue-700 ring-1 ring-blue-200',    dot: 'bg-blue-500' },
+      'On Leave': { cls: 'bg-orange-50 text-orange-700 ring-1 ring-orange-200', dot: 'bg-orange-400' },
+      Absent:     { cls: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',    dot: 'bg-rose-500' },
+    };
+
+    const SHIFT_CFG = {
+      Morning: { cls: 'bg-blue-50 text-blue-700',   icon: 'ðŸŒ…' },
+      Evening: { cls: 'bg-purple-50 text-purple-700', icon: 'ðŸŒ†' },
+      Night:   { cls: 'bg-indigo-50 text-indigo-700', icon: 'ðŸŒ™' },
+    };
+
+    const DEPT_COLOR = {
+      Cardiology:'bg-rose-400', Neurology:'bg-purple-500', Orthopedics:'bg-orange-400',
+      Oncology:'bg-pink-500',   Gynecology:'bg-fuchsia-400', Pediatrics:'bg-blue-400',
+      Emergency:'bg-red-500',   ICU:'bg-red-700', 'General Medicine':'bg-teal-400',
+      Pathology:'bg-lime-500',  Radiology:'bg-cyan-500', Pharmacy:'bg-emerald-500',
+      Rehabilitation:'bg-violet-400', Administration:'bg-gray-400', Finance:'bg-amber-500',
+    };
+
+    function avatarBg(name)  { return AVATAR_BG[name.charCodeAt(0) % AVATAR_BG.length]; }
+    function initials(name)  { return name.split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    function timeStringToMinutes(str) {
+      // e.g. "08:15 AM"
+      const m = str.match(/(\d+):(\d+)\s*(AM|PM)/i);
+      if (!m) return -1;
+      let h = parseInt(m[1], 10) % 12;
+      if (m[3].toUpperCase() === 'PM') h += 12;
+      return h * 60 + parseInt(m[2], 10);
+    }
+
+    function timeInputToDisplay(val) {
+      if (!val) return '—';
+      const [h, m] = val.split(':').map(Number);
+      const period = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${period}`;
+    }
+
+    function timeDisplayToInput(str) {
+      if (!str || str === '—') return '';
+      const mins = timeStringToMinutes(str);
+      if (mins < 0) return '';
+      return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+    }
+
+    // â”€â”€ Role Category (Doctor / Nurse / Staff) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    const DOCTOR_ROLE_RE = /Cardiologist|Neurologist|Surgeon|Oncologist|Gynecologist|Radiologist|Physician|General Practitioner/i;
+
+    function categoryFor(role) {
+      if (DOCTOR_ROLE_RE.test(role)) return 'doctor';
+      if (/Nurse/i.test(role)) return 'nurse';
+      return 'staff';
+    }
+
+    const CATEGORY_LABEL = { doctor: 'Doctors', nurse: 'Nurses', staff: 'Support Staff' };
+    let categoryFilter = new URLSearchParams(location.search).get('category');
+
+    function renderCategoryChip() {
+      const chip = document.getElementById('category-chip');
+      if (!categoryFilter || !CATEGORY_LABEL[categoryFilter]) { chip.classList.add('hidden'); chip.classList.remove('flex'); return; }
+      chip.classList.remove('hidden');
+      chip.classList.add('flex');
+      chip.innerHTML = `Showing: ${CATEGORY_LABEL[categoryFilter]}
+        <button onclick="clearCategoryFilter()" class="w-4 h-4 flex items-center justify-center hover:bg-indigo-100 rounded-full">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>`;
+    }
+
+    function clearCategoryFilter() {
+      categoryFilter = null;
+      history.replaceState(null, '', location.pathname);
+      renderCategoryChip();
+      applyFilters();
+    }
+
+    let sortState = { key: null, dir: 1 };
+    let currentDate = todayISO();
+
+    // â”€â”€ Data assembly â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function buildRows(date) {
+      const attendance = getAttendanceForDate(date);
+      return attendance.map(a => {
+        const emp = EMPLOYEES.find(e => e.id === a.empId);
+        return { ...a, name: emp.name, id: emp.id, role: emp.role, department: emp.department, shift: emp.shift, gender: emp.gender };
+      });
+    }
+
+    // â”€â”€ Stats â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function renderStats(list) {
+      document.getElementById('stat-present').textContent = list.filter(r => r.status === 'Present').length;
+      document.getElementById('stat-late').textContent    = list.filter(r => r.status === 'Late').length;
+      document.getElementById('stat-halfday').textContent = list.filter(r => r.status === 'Half Day').length;
+      document.getElementById('stat-leave').textContent   = list.filter(r => r.status === 'On Leave').length;
+      document.getElementById('stat-absent').textContent  = list.filter(r => r.status === 'Absent').length;
+    }
+
+    // â”€â”€ Table â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function renderTable(list) {
+      const tbody = document.getElementById('attendance-tbody');
+      const empty = document.getElementById('empty-state');
+      document.getElementById('result-count').textContent = `${list.length} record${list.length !== 1 ? 's' : ''}`;
+
+      if (!list.length) { tbody.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = list.map(r => {
+        const sc = ATT_STATUS_CFG[r.status] || ATT_STATUS_CFG.Absent;
+        const sh = SHIFT_CFG[r.shift] || SHIFT_CFG.Morning;
+        return `
+        <tr class="border-b border-gray-50 hover:bg-gray-50/60 transition-colors">
+          <td class="px-5 py-3.5">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl ${avatarBg(r.name)} flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                ${initials(r.name)}
+              </div>
+              <div>
+                <p class="font-semibold text-gray-800 text-sm leading-tight">${r.name}</p>
+                <p class="text-xs text-gray-400">${r.id} Â· ${r.role}</p>
+              </div>
+            </div>
+          </td>
+
+          <td class="px-4 py-3.5">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full flex-shrink-0 ${DEPT_COLOR[r.department] || 'bg-gray-400'}"></span>
+              <span class="text-sm text-gray-700">${r.department}</span>
+            </div>
+          </td>
+
+          <td class="px-4 py-3.5">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${sh.cls}">
+              ${sh.icon} ${r.shift}
+            </span>
+          </td>
+
+          <td class="px-4 py-3.5"><p class="text-sm text-gray-700">${r.checkIn}</p></td>
+          <td class="px-4 py-3.5"><p class="text-sm text-gray-700">${r.checkOut}</p></td>
+          <td class="px-4 py-3.5"><p class="text-sm font-semibold text-gray-800">${r.hours ? r.hours + ' h' : '—'}</p></td>
+
+          <td class="px-4 py-3.5">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${sc.cls}">
+              <span class="w-1.5 h-1.5 rounded-full ${sc.dot}"></span>
+              ${r.status}
+            </span>
+          </td>
+
+          <td class="px-4 py-3.5 text-right">
+            <div class="flex items-center justify-end gap-1.5">
+              <button onclick="openHistory('${r.id}')"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-medium rounded-lg transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2zm7-9l2 2 4-4"/></svg>
+                History
+              </button>
+              <button onclick="openEditAttendance('${r.id}')"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-medium rounded-lg transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                Edit
+              </button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    // â”€â”€ Sorting â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function sortRows(list) {
+      if (!sortState.key) return list;
+      const key = sortState.key;
+      return [...list].sort((a, b) => {
+        let av = a[key], bv = b[key];
+        if (key === 'checkIn' || key === 'checkOut') { av = timeStringToMinutes(av); bv = timeStringToMinutes(bv); }
+        if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
+        if (av < bv) return -1 * sortState.dir;
+        if (av > bv) return 1 * sortState.dir;
+        return 0;
+      });
+    }
+
+    function updateSortArrows() {
+      document.querySelectorAll('.sortable-th').forEach(th => {
+        const arrow = th.querySelector('.sort-arrow');
+        if (th.dataset.sort === sortState.key) {
+          arrow.textContent = sortState.dir === 1 ? 'â–²' : 'â–¼';
+        } else {
+          arrow.textContent = '';
+        }
+      });
+    }
+
+    // â”€â”€ Filters â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function applyFilters() {
+      const search = document.getElementById('search-input').value.toLowerCase().trim();
+      const dept   = document.getElementById('filter-dept').value;
+      const status = document.getElementById('filter-status').value;
+
+      const rows = buildRows(currentDate);
+      const filtered = rows.filter(r => {
+        const matchSearch = !search || r.name.toLowerCase().includes(search)
+                                    || r.role.toLowerCase().includes(search)
+                                    || r.id.toLowerCase().includes(search);
+        const matchDept     = !dept   || r.department === dept;
+        const matchStatus   = !status || r.status === status;
+        const matchCategory = !categoryFilter || categoryFor(r.role) === categoryFilter;
+        return matchSearch && matchDept && matchStatus && matchCategory;
+      });
+
+      renderStats(filtered);
+      renderTable(sortRows(filtered));
+    }
+
+    // â”€â”€ Edit Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function openEditAttendance(empId) {
+      const row = buildRows(currentDate).find(r => r.empId === empId);
+      if (!row) return;
+
+      document.getElementById('edit-emp-id').value = empId;
+      document.getElementById('edit-emp-name').textContent = `${row.name} Â· ${row.id}`;
+      document.getElementById('edit-status').value = row.status;
+      document.getElementById('edit-checkin').value = timeDisplayToInput(row.checkIn);
+      document.getElementById('edit-checkout').value = timeDisplayToInput(row.checkOut);
+
+      document.getElementById('edit-attendance-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeEditAttendance() {
+      document.getElementById('edit-attendance-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('close-edit-modal').addEventListener('click', closeEditAttendance);
+    document.getElementById('cancel-edit-attendance').addEventListener('click', closeEditAttendance);
+    document.getElementById('edit-attendance-modal').addEventListener('click', e => {
+      if (e.target === document.getElementById('edit-attendance-modal')) closeEditAttendance();
+    });
+
+    document.getElementById('submit-edit-attendance').addEventListener('click', () => {
+      const empId = document.getElementById('edit-emp-id').value;
+      const status = document.getElementById('edit-status').value;
+      const checkInVal = document.getElementById('edit-checkin').value;
+      const checkOutVal = document.getElementById('edit-checkout').value;
+
+      let checkIn = '—', checkOut = '—', hours = 0;
+      if (status !== 'Absent' && status !== 'On Leave') {
+        checkIn = timeInputToDisplay(checkInVal);
+        checkOut = timeInputToDisplay(checkOutVal);
+        if (checkInVal && checkOutVal) {
+          const [ih, im] = checkInVal.split(':').map(Number);
+          const [oh, om] = checkOutVal.split(':').map(Number);
+          hours = Math.max(0, Math.round(((oh * 60 + om) - (ih * 60 + im)) / 6) / 10);
+        }
+      }
+
+      setAttendanceOverride(currentDate, empId, { status, checkIn, checkOut, hours });
+
+      closeEditAttendance();
+      applyFilters();
+      showToast('Attendance updated successfully!');
+    });
+
+    // â”€â”€ Attendance History Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+    const historyState = { empId: null, year: null, month: null };
+
+    function populateHistorySelectors(empId) {
+      const emp = EMPLOYEES.find(e => e.id === empId);
+      const monthSelect = document.getElementById('history-month-select');
+      monthSelect.innerHTML = MONTH_NAMES.map((name, i) => `<option value="${i}">${name}</option>`).join('');
+
+      const currentYear = new Date().getFullYear();
+      const joinYear = new Date(emp.joinDate).getFullYear();
+      const startYear = Math.min(joinYear, currentYear);
+      const yearSelect = document.getElementById('history-year-select');
+      let yearOptions = '';
+      for (let y = currentYear; y >= startYear; y--) yearOptions += `<option value="${y}">${y}</option>`;
+      yearSelect.innerHTML = yearOptions;
+    }
+
+    function openHistory(empId) {
+      const now = new Date();
+      historyState.empId = empId;
+      historyState.year = now.getFullYear();
+      historyState.month = now.getMonth();
+      populateHistorySelectors(empId);
+      renderHistoryModal();
+      document.getElementById('history-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeHistory() {
+      document.getElementById('history-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function changeHistoryMonth(delta) {
+      let m = historyState.month + delta;
+      let y = historyState.year;
+      if (m < 0) { m = 11; y--; }
+      if (m > 11) { m = 0; y++; }
+      historyState.month = m;
+      historyState.year = y;
+      renderHistoryModal();
+    }
+
+    function renderHistoryModal() {
+      const emp = EMPLOYEES.find(e => e.id === historyState.empId);
+      const records = getEmployeeMonthAttendance(historyState.empId, historyState.year, historyState.month);
+
+      document.getElementById('history-emp-header').innerHTML = `
+        <div class="w-10 h-10 rounded-xl ${avatarBg(emp.name)} flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+          ${initials(emp.name)}
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-gray-800">${emp.name}</h2>
+          <p class="text-xs text-gray-400">${emp.id} Â· ${emp.role} Â· Attendance History</p>
+        </div>`;
+
+      document.getElementById('history-month-label').textContent = `${MONTH_NAMES[historyState.month]} ${historyState.year}`;
+      document.getElementById('history-month-select').value = historyState.month;
+      document.getElementById('history-year-select').value = historyState.year;
+
+      const counts = { Present: 0, Late: 0, 'Half Day': 0, 'On Leave': 0, Absent: 0 };
+      records.forEach(r => { if (r.status) counts[r.status]++; });
+
+      const chip = (label, count, cls) => `
+        <div class="bg-gray-50 rounded-xl p-2.5 border border-gray-100 text-center">
+          <p class="text-lg font-bold ${cls}">${count}</p>
+          <p class="text-[10px] text-gray-500 mt-0.5">${label}</p>
+        </div>`;
+      document.getElementById('history-summary').innerHTML =
+        chip('Present', counts.Present, 'text-teal-600') +
+        chip('Late', counts.Late, 'text-amber-600') +
+        chip('Half Day', counts['Half Day'], 'text-blue-600') +
+        chip('On Leave', counts['On Leave'], 'text-orange-500') +
+        chip('Absent', counts.Absent, 'text-rose-600');
+
+      document.getElementById('history-tbody').innerHTML = records.map(r => {
+        const dateObj = new Date(r.date);
+        const dayLabel = dateObj.toLocaleDateString('en-US', { weekday: 'short', day: '2-digit', month: 'short' });
+
+        if (!r.status) {
+          const note = r.beforeJoin ? 'Not yet joined' : 'Upcoming';
+          return `
+            <tr class="border-b border-gray-50">
+              <td class="px-3 py-2.5 text-sm text-gray-500">${dayLabel}</td>
+              <td class="px-3 py-2.5 text-xs text-gray-300 italic" colspan="4">${note}</td>
+              <td class="px-3 py-2.5"></td>
+            </tr>`;
+        }
+
+        const sc = ATT_STATUS_CFG[r.status] || ATT_STATUS_CFG.Absent;
+        return `
+          <tr class="border-b border-gray-50 hover:bg-gray-50/60 transition-colors">
+            <td class="px-3 py-2.5 text-sm text-gray-700">${dayLabel}</td>
+            <td class="px-3 py-2.5">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${sc.cls}">
+                <span class="w-1.5 h-1.5 rounded-full ${sc.dot}"></span>${r.status}
+              </span>
+            </td>
+            <td class="px-3 py-2.5 text-sm text-gray-700">${r.checkIn}</td>
+            <td class="px-3 py-2.5 text-sm text-gray-700">${r.checkOut}</td>
+            <td class="px-3 py-2.5 text-sm font-semibold text-gray-800">${r.hours ? r.hours + ' h' : '—'}</td>
+            <td class="px-3 py-2.5 text-right">
+              <button onclick="openEditDay('${r.date}')"
+                class="inline-flex items-center gap-1 px-2.5 py-1 bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-medium rounded-lg transition-colors">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                Edit
+              </button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    document.getElementById('close-history-modal').addEventListener('click', closeHistory);
+    document.getElementById('history-modal').addEventListener('click', e => { if (e.target === document.getElementById('history-modal')) closeHistory(); });
+    document.getElementById('history-prev-month').addEventListener('click', () => changeHistoryMonth(-1));
+    document.getElementById('history-next-month').addEventListener('click', () => changeHistoryMonth(1));
+    document.getElementById('history-month-select').addEventListener('change', e => { historyState.month = Number(e.target.value); renderHistoryModal(); });
+    document.getElementById('history-year-select').addEventListener('change', e => { historyState.year = Number(e.target.value); renderHistoryModal(); });
+
+    // â”€â”€ Edit Day Modal (nested) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    let editDayDate = null;
+
+    function openEditDay(date) {
+      editDayDate = date;
+      const records = getEmployeeMonthAttendance(historyState.empId, historyState.year, historyState.month);
+      const record = records.find(r => r.date === date);
+
+      document.getElementById('edit-day-date').textContent = new Date(date).toLocaleDateString('en-US', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+      document.getElementById('edit-day-status').value = record.status || 'Present';
+      document.getElementById('edit-day-checkin').value = timeDisplayToInput(record.checkIn);
+      document.getElementById('edit-day-checkout').value = timeDisplayToInput(record.checkOut);
+
+      document.getElementById('edit-day-modal').classList.remove('hidden');
+    }
+
+    function closeEditDay() {
+      document.getElementById('edit-day-modal').classList.add('hidden');
+    }
+
+    document.getElementById('close-edit-day-modal').addEventListener('click', closeEditDay);
+    document.getElementById('cancel-edit-day').addEventListener('click', closeEditDay);
+    document.getElementById('edit-day-modal').addEventListener('click', e => { if (e.target === document.getElementById('edit-day-modal')) closeEditDay(); });
+
+    document.getElementById('submit-edit-day').addEventListener('click', () => {
+      const status = document.getElementById('edit-day-status').value;
+      const checkInVal = document.getElementById('edit-day-checkin').value;
+      const checkOutVal = document.getElementById('edit-day-checkout').value;
+
+      let checkIn = '—', checkOut = '—', hours = 0;
+      if (status !== 'Absent' && status !== 'On Leave') {
+        checkIn = timeInputToDisplay(checkInVal);
+        checkOut = timeInputToDisplay(checkOutVal);
+        if (checkInVal && checkOutVal) {
+          const [ih, im] = checkInVal.split(':').map(Number);
+          const [oh, om] = checkOutVal.split(':').map(Number);
+          hours = Math.max(0, Math.round(((oh * 60 + om) - (ih * 60 + im)) / 6) / 10);
+        }
+      }
+
+      setAttendanceOverride(editDayDate, historyState.empId, { status, checkIn, checkOut, hours });
+
+      closeEditDay();
+      renderHistoryModal();
+      applyFilters();
+      showToast('Attendance updated successfully!');
+    });
+
+    // â”€â”€ Toast â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function showToast(msg, type = 'success') {
+      const isErr = type === 'error';
+      const t = document.createElement('div');
+      t.className = `fixed bottom-6 right-6 ${isErr ? 'bg-rose-700' : 'bg-gray-900'} text-white text-sm font-medium px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 z-50`;
+      t.style.animation = 'fadeIn 0.3s ease';
+      t.innerHTML = `
+        <div class="w-6 h-6 ${isErr ? 'bg-rose-500' : 'bg-teal-500'} rounded-full flex items-center justify-center flex-shrink-0">
+          <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            ${isErr ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>' : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>'}
+          </svg>
+        </div>${msg}`;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 4000);
+    }
+
+    // â”€â”€ Escape â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeEditAttendance(); closeEditDay(); closeHistory(); }
+    });
+
+    // â”€â”€ Init â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    document.addEventListener('DOMContentLoaded', () => {
+      const dateInput = document.getElementById('attendance-date');
+      dateInput.value = currentDate;
+
+      renderCategoryChip();
+      applyFilters();
+
+      dateInput.addEventListener('change', () => {
+        currentDate = dateInput.value || todayISO();
+        applyFilters();
+      });
+
+      document.getElementById('search-input').addEventListener('input', applyFilters);
+      document.getElementById('filter-dept').addEventListener('change', applyFilters);
+      document.getElementById('filter-status').addEventListener('change', applyFilters);
+
+      document.querySelectorAll('.sortable-th').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.dataset.sort;
+          if (sortState.key === key) sortState.dir *= -1;
+          else { sortState.key = key; sortState.dir = 1; }
+          updateSortArrows();
+          applyFilters();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

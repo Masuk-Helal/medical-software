@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Activity — MediCare</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/style.css"/>
+</head>
+<body class="bg-gray-100 flex h-screen overflow-hidden">
+
+  <div id="sidebar-slot"></div>
+
+  <main class="flex-1 flex flex-col overflow-hidden">
+    <div id="header-slot"></div>
+
+    <div class="flex-1 overflow-y-auto overflow-x-hidden p-6 page-content">
+
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h1 class="text-xl font-bold text-gray-800">Activity</h1>
+          <p class="text-sm text-gray-500 mt-0.5">Expense analytics — where the budget is leaking and how to fix it</p>
+        </div>
+      </div>
+
+      <!-- Monthly Profit & Loss -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 mb-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-gray-800">Monthly Profit &amp; Loss</h3>
+            <p id="pnl-month-label" class="text-xs text-gray-400 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-teal-50 rounded-xl p-4 border border-teal-100">
+            <p class="text-xs font-semibold text-teal-700 uppercase tracking-wide mb-1">Total Revenue</p>
+            <p id="pnl-revenue" class="text-2xl font-bold text-teal-700">$0</p>
+            <p class="text-xs text-gray-500 mt-1">Income generated this month</p>
+          </div>
+          <div class="bg-rose-50 rounded-xl p-4 border border-rose-100">
+            <p class="text-xs font-semibold text-rose-700 uppercase tracking-wide mb-1">Total Cost</p>
+            <p id="pnl-cost" class="text-2xl font-bold text-rose-700">$0</p>
+            <p id="pnl-cost-breakdown" class="text-xs text-gray-500 mt-1"></p>
+          </div>
+          <div id="pnl-profit-card" class="rounded-xl p-4 border">
+            <p id="pnl-profit-label" class="text-xs font-semibold uppercase tracking-wide mb-1">Net Profit</p>
+            <p id="pnl-profit" class="text-2xl font-bold">$0</p>
+            <p id="pnl-margin" class="text-xs text-gray-500 mt-1"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5" id="activity-stat-cards"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+        <!-- Category share donut -->
+        <div class="lg:col-span-1 bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+          <h3 class="text-sm font-bold text-gray-800">Expense by Category</h3>
+          <p class="text-xs text-gray-400 mt-0.5 mb-3">Share of total spend this cycle</p>
+          <div class="relative" style="height:220px">
+            <canvas id="categoryDonut"></canvas>
+          </div>
+          <div id="category-legend" class="mt-4 space-y-2"></div>
+        </div>
+
+        <!-- Top expense line items -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+          <h3 class="text-sm font-bold text-gray-800">Biggest Cost Drains</h3>
+          <p class="text-xs text-gray-400 mt-0.5 mb-3">Top individual expense line items</p>
+          <div style="height:220px">
+            <canvas id="topExpensesBar"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loss segment insight -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+        <div class="flex items-start gap-3 mb-4">
+          <div id="risk-icon" class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </div>
+          <div>
+            <h3 id="risk-title" class="text-sm font-bold text-gray-800"></h3>
+            <p id="risk-desc" class="text-xs text-gray-500 mt-0.5"></p>
+          </div>
+        </div>
+        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">How to overcome it</p>
+        <ul id="risk-actions" class="space-y-2"></ul>
+      </div>
+
+    </div>
+  </main>
+
+  <script>const BASE = '../';</script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="../assets/js/patients-data.js"></script>
+  <script src="../assets/js/employees-data.js"></script>
+  <script src="../assets/js/expenses-data.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    const RISK_ADVICE = {
+      Salary:      ['Review staff-to-patient ratios per shift and trim avoidable overtime.', 'Cross-train staff to cover multiple departments instead of new hires.', 'Benchmark salaries against market rate before the next raise cycle.'],
+      Equipment:   ['Move big-ticket purchases to lease/rental instead of outright buying.', 'Negotiate annual maintenance contracts to avoid emergency repair premiums.', 'Track equipment utilization — idle machines are sunk cost, sell or repurpose them.'],
+      Utilities:   ['Run an energy audit; switch to LED lighting and smart HVAC scheduling.', 'Shift non-critical loads to off-peak hours where tariffs are lower.', 'Fix leaks and insulate wards — utility waste compounds monthly.'],
+      Maintenance: ['Switch from reactive repairs to a scheduled preventive-maintenance plan.', 'Pool maintenance contracts across departments for bulk-rate pricing.', 'Log recurring failures — repeat breakdowns signal equipment due for replacement.'],
+      Other:       ['Audit miscellaneous spend monthly — untracked small costs add up fast.', 'Move recurring "Other" items into a named category so they can be budgeted properly.'],
+    };
+
+    function money(n) { return '$' + Math.round(n).toLocaleString(); }
+
+    // Mock monthly revenue cycle (Jan â†’ Dec), mirrors the dashboard's income chart.
+    const MONTHLY_REVENUE = [18000, 22000, 19500, 26000, 24000, 38200, 31000, 29000, 33000, 27000, 35000, 40000];
+    const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+    // "This month" is derived from the latest recorded expense date, so the
+    // P&L lines up with whatever cycle the mock expense data represents.
+    function currentCycle() {
+      const latest = EXPENSES.reduce((max, e) => {
+        const d = new Date(e.date);
+        return d > max ? d : max;
+      }, new Date(EXPENSES[0].date));
+      return { year: latest.getFullYear(), month: latest.getMonth() };
+    }
+
+    function renderPnL() {
+      const { year, month } = currentCycle();
+
+      const salaryTotal = salaryExpenses().reduce((s, e) => s + e.amount, 0);
+      const opExpenses = EXPENSES.filter(e => {
+        const d = new Date(e.date);
+        return d.getFullYear() === year && d.getMonth() === month;
+      });
+      const opTotal = opExpenses.reduce((s, e) => s + e.amount, 0);
+
+      const cost = salaryTotal + opTotal;
+      const revenue = MONTHLY_REVENUE[month];
+      const profit = revenue - cost;
+      const margin = revenue ? Math.round((profit / revenue) * 100) : 0;
+
+      document.getElementById('pnl-month-label').textContent = `${MONTH_NAMES[month]} ${year} cycle`;
+      document.getElementById('pnl-revenue').textContent = money(revenue);
+      document.getElementById('pnl-cost').textContent = money(cost);
+      document.getElementById('pnl-cost-breakdown').textContent = `Salary ${money(salaryTotal)} + Operational ${money(opTotal)}`;
+
+      const isProfit = profit >= 0;
+      const card = document.getElementById('pnl-profit-card');
+      card.className = `rounded-xl p-4 border ${isProfit ? 'bg-blue-50 border-blue-100' : 'bg-rose-50 border-rose-100'}`;
+      document.getElementById('pnl-profit-label').className = `text-xs font-semibold uppercase tracking-wide mb-1 ${isProfit ? 'text-blue-700' : 'text-rose-700'}`;
+      document.getElementById('pnl-profit-label').textContent = isProfit ? 'Net Profit' : 'Net Loss';
+      const profitEl = document.getElementById('pnl-profit');
+      profitEl.textContent = money(Math.abs(profit));
+      profitEl.className = `text-2xl font-bold ${isProfit ? 'text-blue-700' : 'text-rose-700'}`;
+      document.getElementById('pnl-margin').textContent = `${isProfit ? 'Margin' : 'Loss'}: ${Math.abs(margin)}% of revenue`;
+    }
+
+    function categoryTotals(list) {
+      const totals = {};
+      Object.keys(CATEGORY_CFG).forEach(c => totals[c] = 0);
+      list.forEach(e => totals[e.category] = (totals[e.category] || 0) + e.amount);
+      return totals;
+    }
+
+    function renderStats(list) {
+      const total    = list.reduce((s, e) => s + e.amount, 0);
+      const totals   = categoryTotals(list);
+      const [topCat] = Object.entries(totals).sort((a, b) => b[1] - a[1])[0];
+      const topPct   = Math.round((totals[topCat] / total) * 100);
+      const avg      = Math.round(total / list.length);
+
+      const cards = [
+        { label: 'Total Expense',      value: money(total),            color: 'rose',   icon: CATEGORY_CFG.Other.icon },
+        { label: 'Largest Segment',    value: topCat,                  color: 'blue',   icon: catCfg(topCat).icon, sub: `${topPct}% of total spend` },
+        { label: 'Line Items',         value: list.length,             color: 'purple', icon: CATEGORY_CFG.Equipment.icon },
+        { label: 'Avg. per Expense',   value: money(avg),              color: 'amber',  icon: CATEGORY_CFG.Utilities.icon },
+      ];
+
+      document.getElementById('activity-stat-cards').innerHTML = cards.map(c => `
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-10 h-10 bg-${c.color}-100 rounded-xl flex items-center justify-center">
+              <svg class="w-5 h-5 text-${c.color}-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">${c.icon}</svg>
+            </div>
+          </div>
+          <p class="text-2xl font-bold text-gray-800">${c.value}</p>
+          <p class="text-xs text-gray-500 mt-1">${c.sub || c.label}</p>
+        </div>`).join('');
+
+      return { total, totals, topCat, topPct };
+    }
+
+    function renderDonut(totals) {
+      const entries = Object.entries(totals).filter(([, v]) => v > 0);
+      new Chart(document.getElementById('categoryDonut').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: entries.map(([c]) => c),
+          datasets: [{
+            data: entries.map(([, v]) => v),
+            backgroundColor: entries.map(([c]) => catCfg(c).hex),
+            borderWidth: 0,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1e293b', padding: 10, cornerRadius: 8,
+              callbacks: { label: ctx => ` ${ctx.label}: $${ctx.parsed.toLocaleString()}` },
+            },
+          },
+        },
+      });
+
+      const total = entries.reduce((s, [, v]) => s + v, 0);
+      document.getElementById('category-legend').innerHTML = entries
+        .sort((a, b) => b[1] - a[1])
+        .map(([c, v]) => `
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full" style="background:${catCfg(c).hex}"></span>
+              <span class="text-gray-600">${c}</span>
+            </div>
+            <span class="font-medium text-gray-800">${Math.round((v / total) * 100)}%</span>
+          </div>`).join('');
+    }
+
+    function renderTopExpenses(list) {
+      const top = [...list].sort((a, b) => b.amount - a.amount).slice(0, 6);
+      new Chart(document.getElementById('topExpensesBar').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: top.map(e => e.title.length > 28 ? e.title.slice(0, 26) + '…' : e.title),
+          datasets: [{
+            data: top.map(e => e.amount),
+            backgroundColor: top.map(e => catCfg(e.category).hex),
+            borderRadius: 6,
+            maxBarThickness: 22,
+          }],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1e293b', padding: 10, cornerRadius: 8,
+              callbacks: { label: ctx => ` $${ctx.parsed.x.toLocaleString()}` },
+            },
+          },
+          scales: {
+            x: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 }, callback: v => '$' + (v / 1000).toFixed(0) + 'k' } },
+            y: { grid: { display: false }, ticks: { font: { size: 11 } } },
+          },
+        },
+      });
+    }
+
+    function renderRisk({ topCat, topPct }) {
+      const level = topPct >= 50 ? 'rose' : topPct >= 35 ? 'amber' : 'teal';
+      const word  = topPct >= 50 ? 'critical' : topPct >= 35 ? 'elevated' : 'healthy';
+
+      document.getElementById('risk-icon').className = `w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-${level}-100 text-${level}-600`;
+      document.getElementById('risk-title').textContent = `${topCat} is your weakest segment — ${topPct}% of total spend (${word})`;
+      document.getElementById('risk-desc').textContent  = `Concentrating this much budget in one category leaves little room to absorb a price spike or emergency cost in ${topCat.toLowerCase()}. Diversifying and trimming this segment is the fastest way to improve overall margin.`;
+
+      document.getElementById('risk-actions').innerHTML = (RISK_ADVICE[topCat] || []).map(a => `
+        <li class="flex items-start gap-2 text-sm text-gray-600">
+          <svg class="w-4 h-4 text-teal-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          <span>${a}</span>
+        </li>`).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const list = allExpenses();
+      renderPnL();
+      const { totals, topCat, topPct } = renderStats(list);
+      renderDonut(totals);
+      renderTopExpenses(list);
+      renderRisk({ topCat, topPct });
+    });
+  </script>
+</body>
+</html>

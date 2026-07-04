@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ward & Cabin — MediCare</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/style.css"/>
+  <style>
+    .ward-card { transition: all 0.2s ease; cursor: pointer; }
+    .ward-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.10); }
+  </style>
+</head>
+<body class="bg-gray-100 flex h-screen overflow-hidden">
+
+  <div id="sidebar-slot"></div>
+
+  <main class="flex-1 flex flex-col overflow-hidden">
+    <div id="header-slot"></div>
+
+    <div class="flex-1 overflow-y-auto overflow-x-hidden p-6 page-content">
+
+      <div class="flex items-center justify-between gap-3 mb-5 flex-wrap">
+        <div>
+          <h1 class="text-xl font-bold text-gray-800">Ward & Cabin</h1>
+          <p class="text-sm text-gray-500 mt-0.5">Bed occupancy across wards and cabins</p>
+        </div>
+        <button id="open-add-ward"
+          class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center gap-2 transition-colors shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          New Ward / Cabin
+        </button>
+      </div>
+
+      <!-- Ward Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="ward-grid"></div>
+
+    </div>
+  </main>
+
+  <!-- â”€â”€ Ward Patient List Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <div id="ward-list-modal"
+    class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-7xl max-h-[95vh] flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0">
+        <div>
+          <h2 id="ward-list-title" class="text-base font-bold text-gray-800">Ward</h2>
+          <p id="ward-list-sub" class="text-xs text-gray-400 mt-0.5"></p>
+        </div>
+        <button id="close-ward-list" class="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="overflow-y-auto px-6 py-5">
+        <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-xs font-semibold text-gray-500 uppercase tracking-wide border-b border-gray-100">
+              <th class="py-2 pr-3">Sl. No</th>
+              <th class="py-2 pr-3">Patient</th>
+              <th class="py-2 pr-3">Age / Gender</th>
+              <th class="py-2 pr-3">Doctor</th>
+              <th class="py-2 pr-3">Bed</th>
+              <th class="py-2 pr-3">Admitted</th>
+              <th class="py-2 pr-3">Status</th>
+              <th class="py-2 pr-3"></th>
+            </tr>
+          </thead>
+          <tbody id="ward-list-body"></tbody>
+        </table>
+        </div>
+        <div id="ward-list-empty" class="hidden flex flex-col items-center justify-center py-16 text-center">
+          <div class="w-14 h-14 bg-gray-100 rounded-2xl flex items-center justify-center mb-4">
+            <svg class="w-7 h-7 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <p class="text-sm font-medium text-gray-500">No patients admitted here</p>
+          <p class="text-xs text-gray-400 mt-1">This ward is currently empty</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- â”€â”€ Edit Ward (Add/Remove Beds) Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <div id="edit-ward-modal"
+    class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0">
+        <div>
+          <h2 class="text-base font-bold text-gray-800">Edit Ward / Cabin</h2>
+          <p id="edit-ward-name" class="text-xs text-gray-400 mt-0.5"></p>
+        </div>
+        <button id="close-edit-ward" class="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto px-6 py-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          <div class="bg-gray-50 rounded-xl p-3.5 border border-gray-100 text-center">
+            <p id="edit-ward-occupied" class="text-lg font-bold text-gray-800">0</p>
+            <p class="text-xs text-gray-400 mt-0.5">Occupied Beds</p>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-3.5 border border-gray-100 text-center">
+            <p id="edit-ward-available" class="text-lg font-bold text-teal-600">0</p>
+            <p class="text-xs text-gray-400 mt-0.5">Available Beds</p>
+          </div>
+        </div>
+
+        <label class="text-xs font-medium text-gray-600">Total Beds</label>
+        <div class="flex items-center gap-3 mt-1.5">
+          <button id="edit-ward-decrement" type="button"
+            class="w-10 h-10 bg-gray-100 hover:bg-gray-200 rounded-xl flex items-center justify-center transition-colors flex-shrink-0">
+            <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
+          </button>
+          <input id="edit-ward-total" type="number" min="0"
+            class="flex-1 text-center px-3 py-2 border border-gray-200 rounded-xl text-lg font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+          <button id="edit-ward-increment" type="button"
+            class="w-10 h-10 bg-gray-100 hover:bg-gray-200 rounded-xl flex items-center justify-center transition-colors flex-shrink-0">
+            <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          </button>
+        </div>
+        <p id="edit-ward-error" class="hidden text-xs text-rose-600 mt-2"></p>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-100 flex-shrink-0">
+        <button id="cancel-edit-ward" class="px-5 py-2 text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">Cancel</button>
+        <button id="submit-edit-ward" class="px-5 py-2 text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 rounded-xl transition-colors shadow-sm flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- â”€â”€ Add New Ward / Cabin Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <div id="add-ward-modal"
+    class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0">
+        <div>
+          <h2 class="text-base font-bold text-gray-800">Create New Ward / Cabin</h2>
+          <p class="text-xs text-gray-400 mt-0.5">Add a new bed category</p>
+        </div>
+        <button id="close-add-ward" class="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto px-6 py-5">
+        <form id="add-ward-form" class="space-y-4">
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-medium text-gray-600">Ward / Cabin Name *</label>
+            <input id="new-ward-name" type="text" placeholder="e.g. Ward D" required
+              class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-medium text-gray-600">Total Beds *</label>
+            <input id="new-ward-capacity" type="number" min="1" placeholder="e.g. 10" required
+              class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-medium text-gray-600">Category Color *</label>
+            <select id="new-ward-color" required
+              class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50 text-gray-700">
+              <option value="blue">Blue</option>
+              <option value="purple">Purple</option>
+              <option value="orange">Orange</option>
+              <option value="rose">Rose</option>
+              <option value="teal">Teal</option>
+              <option value="indigo">Indigo</option>
+              <option value="emerald">Emerald</option>
+              <option value="amber">Amber</option>
+            </select>
+          </div>
+        </form>
+        <p id="add-ward-error" class="hidden text-xs text-rose-600 mt-2"></p>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-100 flex-shrink-0">
+        <button id="cancel-add-ward" class="px-5 py-2 text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">Cancel</button>
+        <button id="submit-add-ward" class="px-5 py-2 text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 rounded-xl transition-colors shadow-sm flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Create
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>const BASE = '../';</script>
+  <script src="../assets/js/patients-data.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    // â”€â”€ Ward configuration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    const WARD_ICON = {
+      'Ward A':        { color: 'blue',   icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 18v-7a2 2 0 012-2h14a2 2 0 012 2v7M3 18h18M7 11V7a2 2 0 012-2h6a2 2 0 012 2v4"/>` },
+      'Ward B':        { color: 'purple', icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 18v-7a2 2 0 012-2h14a2 2 0 012 2v7M3 18h18M7 11V7a2 2 0 012-2h6a2 2 0 012 2v4"/>` },
+      'Ward C':        { color: 'orange', icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 18v-7a2 2 0 012-2h14a2 2 0 012 2v7M3 18h18M7 11V7a2 2 0 012-2h6a2 2 0 012 2v4"/>` },
+      'ICU':           { color: 'rose',   icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>` },
+      'Private Cabin': { color: 'teal',   icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>` },
+      'Semi-Private':  { color: 'indigo', icon: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 18v-7a2 2 0 012-2h14a2 2 0 012 2v7M3 18h18M7 11V7a2 2 0 012-2h6a2 2 0 012 2v4"/>` },
+    };
+    const DEFAULT_WARD_ICON = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 18v-7a2 2 0 012-2h14a2 2 0 012 2v7M3 18h18M7 11V7a2 2 0 012-2h6a2 2 0 012 2v4"/>`;
+    function getWards() {
+      return Object.keys(WARD_CAPACITY).map(name => ({
+        name,
+        capacity: WARD_CAPACITY[name],
+        color: (WARD_ICON[name] || {}).color || 'gray',
+        icon: (WARD_ICON[name] || {}).icon || DEFAULT_WARD_ICON,
+      }));
+    }
+
+    // â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    const AVATAR_BG = ['bg-teal-500','bg-blue-500','bg-purple-500','bg-rose-500','bg-orange-500','bg-indigo-500'];
+    function avatarBg(name) { return AVATAR_BG[name.charCodeAt(0) % AVATAR_BG.length]; }
+    function initials(name) { return name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase(); }
+    function fmtDate(dt) { return new Date(dt).toLocaleDateString('en-US', { day:'2-digit', month:'short', year:'numeric' }); }
+
+    const STATUS_STYLE = {
+      Active:     'bg-teal-50 text-teal-700 ring-1 ring-teal-200',
+      Discharged: 'bg-gray-100 text-gray-600 ring-1 ring-gray-200',
+      Critical:   'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
+    };
+    const STATUS_DOT = {
+      Active:     'bg-teal-500',
+      Discharged: 'bg-gray-400',
+      Critical:   'bg-rose-500 animate-pulse',
+    };
+
+    function wardPatients(wardName) {
+      return PATIENTS.filter(p => p.ward === wardName && p.status !== 'Discharged');
+    }
+
+    // â”€â”€ Ward cards â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function renderWardGrid() {
+      document.getElementById('ward-grid').innerHTML = getWards().map(w => {
+        const patients  = wardPatients(w.name);
+        const occupied  = patients.length;
+        const available = Math.max(w.capacity - occupied, 0);
+        const pct       = Math.round((occupied / w.capacity) * 100);
+        const shown     = patients.slice(0, 4);
+        const extra     = patients.length - shown.length;
+
+        const namesHTML = shown.length
+          ? `<div class="mt-3 space-y-1.5">
+              ${shown.map(p => `
+                <div class="flex items-center gap-2">
+                  <div class="w-5 h-5 rounded-md ${avatarBg(p.name)} flex items-center justify-center text-white text-[9px] font-bold flex-shrink-0">${initials(p.name)}</div>
+                  <span class="text-xs text-gray-600 truncate">${p.name}</span>
+                  <span class="text-xs text-gray-400 flex-shrink-0">Â· Bed ${p.bed}</span>
+                </div>`).join('')}
+              ${extra > 0 ? `<p class="text-xs text-teal-600 font-medium pl-7">+${extra} more</p>` : ''}
+            </div>`
+          : `<p class="mt-3 text-xs text-gray-400">No patients admitted</p>`;
+
+        return `
+        <div class="ward-card bg-white rounded-2xl border border-gray-100 shadow-sm p-5" onclick="openWardList('${w.name}')">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-11 h-11 bg-${w.color}-100 rounded-xl flex items-center justify-center">
+              <svg class="w-5 h-5 text-${w.color}-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">${w.icon}</svg>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full ${available > 0 ? 'bg-teal-50 text-teal-700' : 'bg-rose-50 text-rose-700'}">
+                ${available > 0 ? available + ' beds free' : 'Full'}
+              </span>
+              <button onclick="event.stopPropagation(); openEditWard('${w.name}')"
+                class="w-7 h-7 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center transition-colors flex-shrink-0">
+                <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              </button>
+            </div>
+          </div>
+          <h3 class="text-base font-bold text-gray-800">${w.name}</h3>
+          <p class="text-xs text-gray-400 mt-0.5">${occupied} of ${w.capacity} beds occupied</p>
+          <div class="w-full bg-gray-100 rounded-full h-1.5 mt-3">
+            <div class="bg-${w.color}-500 h-1.5 rounded-full" style="width:${pct}%"></div>
+          </div>
+          ${namesHTML}
+        </div>`;
+      }).join('');
+    }
+
+    // â”€â”€ Ward patient list modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function openWardList(wardName) {
+      const list = wardPatients(wardName);
+
+      document.getElementById('ward-list-title').textContent = wardName;
+      document.getElementById('ward-list-sub').textContent   = `${list.length} patient${list.length !== 1 ? 's' : ''} currently admitted`;
+
+      const body  = document.getElementById('ward-list-body');
+      const empty = document.getElementById('ward-list-empty');
+
+      if (!list.length) { body.innerHTML = ''; empty.classList.remove('hidden'); }
+      else {
+        empty.classList.add('hidden');
+        body.innerHTML = list.map((p, i) => `
+          <tr class="border-b border-gray-50 last:border-0">
+            <td class="py-2.5 pr-3 text-gray-500">${i + 1}</td>
+            <td class="py-2.5 pr-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg ${avatarBg(p.name)} flex items-center justify-center text-white text-xs font-bold flex-shrink-0">${initials(p.name)}</div>
+                <div>
+                  <p class="font-medium text-gray-800">${p.name}</p>
+                  <p class="text-xs text-gray-400">${p.id}</p>
+                </div>
+              </div>
+            </td>
+            <td class="py-2.5 pr-3 text-gray-600">${p.age} yrs Â· ${p.gender}</td>
+            <td class="py-2.5 pr-3 text-gray-600">${p.doctor}</td>
+            <td class="py-2.5 pr-3 text-gray-600">${p.bed}</td>
+            <td class="py-2.5 pr-3 text-gray-600">${fmtDate(p.admissionDate)}</td>
+            <td class="py-2.5 pr-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_STYLE[p.status]}">
+                <span class="w-1.5 h-1.5 rounded-full ${STATUS_DOT[p.status]}"></span>
+                ${p.status}
+              </span>
+            </td>
+            <td class="py-2.5 pr-3 text-right">
+              <a href="patient-detail.html?id=${p.id}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-medium rounded-lg transition-colors whitespace-nowrap">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                View Details
+              </a>
+            </td>
+          </tr>`).join('');
+      }
+
+      document.getElementById('ward-list-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeWardList() {
+      document.getElementById('ward-list-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('close-ward-list').addEventListener('click', closeWardList);
+    document.getElementById('ward-list-modal').addEventListener('click', e => { if (e.target === document.getElementById('ward-list-modal')) closeWardList(); });
+
+    // â”€â”€ Edit Ward (Add/Remove Beds) Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    let editingWard = null;
+
+    function openEditWard(wardName) {
+      editingWard = wardName;
+      const occupied = wardOccupiedBedIds(wardName).length;
+
+      document.getElementById('edit-ward-name').textContent = wardName;
+      document.getElementById('edit-ward-occupied').textContent = occupied;
+      document.getElementById('edit-ward-available').textContent = Math.max(WARD_CAPACITY[wardName] - occupied, 0);
+      document.getElementById('edit-ward-total').value = WARD_CAPACITY[wardName];
+      document.getElementById('edit-ward-error').classList.add('hidden');
+
+      document.getElementById('edit-ward-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeEditWard() {
+      document.getElementById('edit-ward-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function stepEditWardTotal(delta) {
+      const input = document.getElementById('edit-ward-total');
+      input.value = Math.max(0, Number(input.value || 0) + delta);
+    }
+
+    document.getElementById('close-edit-ward').addEventListener('click', closeEditWard);
+    document.getElementById('cancel-edit-ward').addEventListener('click', closeEditWard);
+    document.getElementById('edit-ward-modal').addEventListener('click', e => { if (e.target === document.getElementById('edit-ward-modal')) closeEditWard(); });
+    document.getElementById('edit-ward-increment').addEventListener('click', () => stepEditWardTotal(1));
+    document.getElementById('edit-ward-decrement').addEventListener('click', () => stepEditWardTotal(-1));
+
+    document.getElementById('submit-edit-ward').addEventListener('click', () => {
+      const newTotal = Number(document.getElementById('edit-ward-total').value);
+      const occupied = wardOccupiedBedIds(editingWard).length;
+      const errorEl  = document.getElementById('edit-ward-error');
+
+      if (!Number.isFinite(newTotal) || newTotal < 0) {
+        errorEl.textContent = 'Enter a valid number of beds.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      if (newTotal < occupied) {
+        errorEl.textContent = `Can't go below ${occupied} — that many beds are currently occupied.`;
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      WARD_CAPACITY[editingWard] = newTotal;
+      closeEditWard();
+      renderWardGrid();
+      showToast(`${editingWard} now has ${newTotal} total beds.`);
+    });
+
+    // â”€â”€ Add New Ward / Cabin Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function openAddWard() {
+      document.getElementById('add-ward-form').reset();
+      document.getElementById('add-ward-error').classList.add('hidden');
+      document.getElementById('add-ward-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeAddWard() {
+      document.getElementById('add-ward-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('open-add-ward').addEventListener('click', openAddWard);
+    document.getElementById('close-add-ward').addEventListener('click', closeAddWard);
+    document.getElementById('cancel-add-ward').addEventListener('click', closeAddWard);
+    document.getElementById('add-ward-modal').addEventListener('click', e => { if (e.target === document.getElementById('add-ward-modal')) closeAddWard(); });
+
+    function makeWardPrefix(name) {
+      const base = name.split(/\s+/).map(w => w[0]).join('').toUpperCase() || 'W';
+      let prefix = base, n = 2;
+      while (Object.values(WARD_BED_PREFIX).includes(prefix)) prefix = base + n++;
+      return prefix;
+    }
+
+    document.getElementById('submit-add-ward').addEventListener('click', () => {
+      const name     = document.getElementById('new-ward-name').value.trim();
+      const capacity = Number(document.getElementById('new-ward-capacity').value);
+      const color    = document.getElementById('new-ward-color').value;
+      const errorEl  = document.getElementById('add-ward-error');
+
+      if (!name || !Number.isFinite(capacity) || capacity < 1) {
+        errorEl.textContent = 'Enter a ward name and a valid bed count.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      if (Object.keys(WARD_CAPACITY).some(w => w.toLowerCase() === name.toLowerCase())) {
+        errorEl.textContent = 'A ward or cabin with this name already exists.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      WARD_CAPACITY[name]   = capacity;
+      WARD_BED_PREFIX[name] = makeWardPrefix(name);
+      WARD_ICON[name]       = { color, icon: DEFAULT_WARD_ICON };
+
+      closeAddWard();
+      renderWardGrid();
+      showToast(`${name} created with ${capacity} beds.`);
+    });
+
+    // â”€â”€ Toast â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function showToast(msg, type = 'success') {
+      const isErr = type === 'error';
+      const t = document.createElement('div');
+      t.className = `fixed bottom-6 right-6 ${isErr ? 'bg-rose-700' : 'bg-gray-900'} text-white text-sm font-medium px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 z-50`;
+      t.style.animation = 'fadeIn 0.3s ease';
+      t.innerHTML = `
+        <div class="w-6 h-6 ${isErr ? 'bg-rose-500' : 'bg-teal-500'} rounded-full flex items-center justify-center flex-shrink-0">
+          <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            ${isErr ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>' : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>'}
+          </svg>
+        </div>${msg}`;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 4000);
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeWardList(); closeEditWard(); closeAddWard(); } });
+
+    // â”€â”€ Init â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    document.addEventListener('DOMContentLoaded', renderWardGrid);
+  </script>
+</body>
+</html>

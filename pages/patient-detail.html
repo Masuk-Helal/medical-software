@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Patient Detail — MediCare</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/style.css"/>
+</head>
+<body class="bg-gray-100 flex h-screen overflow-hidden">
+
+  <div id="sidebar-slot"></div>
+
+  <main class="flex-1 flex flex-col overflow-hidden">
+    <div id="header-slot"></div>
+
+    <div class="flex-1 overflow-y-auto overflow-x-hidden p-6 page-content" id="detail-root">
+      <!-- Rendered by JS -->
+    </div>
+  </main>
+
+  <script>const BASE = '../';</script>
+  <script src="../assets/js/patients-data.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    const STATUS_STYLE = {
+      Active:     'bg-teal-50 text-teal-700 ring-1 ring-teal-200',
+      Discharged: 'bg-gray-100 text-gray-600 ring-1 ring-gray-200',
+      Critical:   'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
+    };
+    const STATUS_DOT = {
+      Active: 'bg-teal-500', Discharged: 'bg-gray-400', Critical: 'bg-rose-500 animate-pulse',
+    };
+    const AVATAR_BG = ['bg-teal-500','bg-blue-500','bg-purple-500','bg-rose-500','bg-orange-500','bg-indigo-500'];
+    function avatarBg(name) { return AVATAR_BG[name.charCodeAt(0) % AVATAR_BG.length]; }
+    function initials(name) { return name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase(); }
+
+    function fmtDate(dt) {
+      return new Date(dt).toLocaleDateString('en-US', { weekday:'short', day:'2-digit', month:'long', year:'numeric' });
+    }
+    function fmtDateTime(dt) {
+      const d = new Date(dt);
+      return d.toLocaleDateString('en-US', { day:'2-digit', month:'short', year:'numeric' })
+           + ' Â· '
+           + d.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+    }
+    function calcAge(dob) {
+      const diff = Date.now() - new Date(dob).getTime();
+      return Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
+    }
+
+    function infoRow(label, value) {
+      return `
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs text-gray-400">${label}</span>
+          <span class="text-sm font-medium text-gray-800">${value || '—'}</span>
+        </div>`;
+    }
+
+    function vitalCard(label, value, icon, color) {
+      return `
+        <div class="bg-${color}-50 rounded-xl p-3.5 border border-${color}-100 flex items-center gap-3">
+          <div class="w-9 h-9 bg-${color}-100 rounded-lg flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4 text-${color}-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">${icon}</svg>
+          </div>
+          <div>
+            <p class="text-xs text-gray-500">${label}</p>
+            <p class="text-sm font-bold text-gray-800">${value}</p>
+          </div>
+        </div>`;
+    }
+
+    function renderDetail(p) {
+      document.title = `${p.name} — MediCare`;
+      const root = document.getElementById('detail-root');
+
+      root.innerHTML = `
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 text-sm text-gray-400 mb-5">
+          <a href="../index.html" class="hover:text-teal-600 transition-colors">Dashboard</a>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          <a href="patients.html" class="hover:text-teal-600 transition-colors">Patients</a>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          <span class="text-gray-600 font-medium">${p.name}</span>
+        </div>
+
+        <!-- Patient Header Card -->
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-5">
+          <div class="flex items-start gap-5">
+            <!-- Avatar -->
+            <div class="w-20 h-20 rounded-2xl ${avatarBg(p.name)} flex items-center justify-center text-white text-2xl font-bold flex-shrink-0 shadow-lg">
+              ${initials(p.name)}
+            </div>
+
+            <!-- Name / ID / Status -->
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-4 flex-wrap">
+                <div>
+                  <h1 class="text-xl font-bold text-gray-900">${p.name}</h1>
+                  <p class="text-sm text-gray-400 mt-0.5">${p.id} &nbsp;Â·&nbsp; ${p.age} yrs &nbsp;Â·&nbsp; ${p.gender}</p>
+                  <div class="flex items-center gap-2 mt-2 flex-wrap">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_STYLE[p.status]}">
+                      <span class="w-1.5 h-1.5 rounded-full ${STATUS_DOT[p.status]}"></span>
+                      ${p.status}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 ring-1 ring-blue-200">
+                      ${p.admissionType}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-purple-50 text-purple-700 ring-1 ring-purple-200">
+                      ${p.payment}
+                    </span>
+                  </div>
+                </div>
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2">
+                  <button class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    Edit
+                  </button>
+                  <button class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    Export
+                  </button>
+                  <button class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-teal-600 hover:bg-teal-700 text-white rounded-xl transition-colors shadow-sm">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    Book Appointment
+                  </button>
+                  ${p.status === 'Active' || p.status === 'Critical' ? `
+                  <button class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl transition-colors ring-1 ring-rose-200">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    Discharge
+                  </button>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Info Strip -->
+          <div class="mt-5 pt-5 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 bg-teal-50 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400">Consultant</p>
+                <p class="text-sm font-medium text-gray-800">${p.doctor}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400">Department</p>
+                <p class="text-sm font-medium text-gray-800">${p.department}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 bg-purple-50 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400">Ward / Bed</p>
+                <p class="text-sm font-medium text-gray-800">${p.ward} Â· ${p.bed}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 bg-orange-50 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400">Admitted</p>
+                <p class="text-sm font-medium text-gray-800">${fmtDateTime(p.admissionDate)}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+          <!-- Left: 2 columns of detail sections -->
+          <div class="lg:col-span-2 space-y-5">
+
+            <!-- Vitals -->
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+              <h2 class="text-sm font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <span class="w-1.5 h-4 bg-teal-500 rounded-full"></span>
+                Current Vitals
+              </h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${vitalCard('Blood Pressure', p.vitals.bp,    `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>`, 'rose')}
+                ${vitalCard('Pulse Rate',     p.vitals.pulse + ' bpm', `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12h3l3-9 3 18 3-9h3"/>`, 'teal')}
+                ${vitalCard('Temperature',    p.vitals.temp,  `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>`, 'orange')}
+                ${vitalCard('SpO2',           p.vitals.spo2,  `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>`, 'blue')}
+                ${vitalCard('Weight',         p.vitals.weight,`<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>`, 'purple')}
+                ${vitalCard('Height',         p.vitals.height,`<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>`, 'indigo')}
+              </div>
+            </div>
+
+            <!-- Personal Info -->
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+              <h2 class="text-sm font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <span class="w-1.5 h-4 bg-blue-500 rounded-full"></span>
+                Personal Information
+              </h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+                ${infoRow('Full Name', p.name)}
+                ${infoRow('Date of Birth', fmtDate(p.dob))}
+                ${infoRow('Age', p.age + ' years')}
+                ${infoRow('Gender', p.gender)}
+                ${infoRow('Mobile Number', p.mobile)}
+                ${infoRow('Address', p.address)}
+              </div>
+            </div>
+
+            <!-- Guardian Info -->
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+              <h2 class="text-sm font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <span class="w-1.5 h-4 bg-purple-500 rounded-full"></span>
+                Guardian Details
+              </h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+                ${infoRow('Guardian Name', p.guardian.name)}
+                ${infoRow('Guardian Mobile', p.guardian.mobile)}
+              </div>
+            </div>
+
+            <!-- Clinical Notes -->
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+              <h2 class="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                <span class="w-1.5 h-4 bg-orange-500 rounded-full"></span>
+                Clinical Notes
+              </h2>
+              <p class="text-sm text-gray-600 leading-relaxed">${p.notes}</p>
+            </div>
+
+          </div>
+
+          <!-- Right: Admission Details sidebar -->
+          <div class="space-y-5">
+
+            <!-- Admission Card -->
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+              <h2 class="text-sm font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <span class="w-1.5 h-4 bg-teal-500 rounded-full"></span>
+                Admission Details
+              </h2>
+              <div class="space-y-3.5">
+                <div>
+                  <p class="text-xs text-gray-400">Patient ID</p>
+                  <p class="text-sm font-mono font-semibold text-teal-700 mt-0.5">${p.id}</p>
+                </div>
+                <div class="border-t border-gray-50 pt-3.5">
+                  <p class="text-xs text-gray-400">Admission Date & Time</p>
+                  <p class="text-sm font-medium text-gray-800 mt-0.5">${fmtDateTime(p.admissionDate)}</p>
+                </div>
+                <div class="border-t border-gray-50 pt-3.5">
+                  <p class="text-xs text-gray-400">Admission Type</p>
+                  <p class="text-sm font-medium text-gray-800 mt-0.5">${p.admissionType}</p>
+                </div>
+                <div class="border-t border-gray-50 pt-3.5">
+                  <p class="text-xs text-gray-400">Department</p>
+                  <p class="text-sm font-medium text-gray-800 mt-0.5">${p.department}</p>
+                </div>
+                <div class="border-t border-gray-50 pt-3.5">
+                  <p class="text-xs text-gray-400">Consultant Doctor</p>
+                  <p class="text-sm font-medium text-gray-800 mt-0.5">${p.doctor}</p>
+                </div>
+                <div class="border-t border-gray-50 pt-3.5">
+                  <p class="text-xs text-gray-400">Ward / Cabin</p>
+                  <p class="text-sm font-medium text-gray-800 mt-0.5">${p.ward}</p>
+                </div>
+                <div class="border-t border-gray-50 pt-3.5">
+                  <p class="text-xs text-gray-400">Bed Number</p>
+                  <p class="text-sm font-medium text-gray-800 mt-0.5">${p.bed}</p>
+                </div>
+                <div class="border-t border-gray-50 pt-3.5">
+                  <p class="text-xs text-gray-400">Payment Method</p>
+                  <p class="text-sm font-medium text-gray-800 mt-0.5">${p.payment}</p>
+                </div>
+                <div class="border-t border-gray-50 pt-3.5">
+                  <p class="text-xs text-gray-400 mb-1.5">Status</p>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_STYLE[p.status]}">
+                    <span class="w-1.5 h-1.5 rounded-full ${STATUS_DOT[p.status]}"></span>
+                    ${p.status}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Back button -->
+            <a href="patients.html"
+              class="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-white border border-gray-200 hover:border-teal-300 hover:bg-teal-50 text-sm font-medium text-gray-600 hover:text-teal-700 rounded-xl transition-colors shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+              Back to Patients
+            </a>
+
+          </div>
+        </div>`;
+    }
+
+    function renderNotFound(id) {
+      document.getElementById('detail-root').innerHTML = `
+        <div class="flex flex-col items-center justify-center h-full text-center py-24">
+          <div class="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mb-4">
+            <svg class="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h2 class="text-base font-semibold text-gray-700">Patient not found</h2>
+          <p class="text-sm text-gray-400 mt-1">No patient record found for <span class="font-mono text-gray-600">${id}</span></p>
+          <a href="patients.html" class="mt-5 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-xl transition-colors shadow-sm">
+            Back to Patients
+          </a>
+        </div>`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const id     = params.get('id');
+      const patient = PATIENTS.find(p => p.id === id);
+      patient ? renderDetail(patient) : renderNotFound(id || 'unknown');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Expense — MediCare</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/style.css"/>
+</head>
+<body class="bg-gray-100 flex h-screen overflow-hidden">
+
+  <div id="sidebar-slot"></div>
+
+  <main class="flex-1 flex flex-col overflow-hidden">
+    <div id="header-slot"></div>
+
+    <div class="flex-1 overflow-y-auto overflow-x-hidden p-6 page-content">
+
+      <!-- Page Header -->
+      <div class="flex items-center justify-between gap-3 mb-5 flex-wrap">
+        <div>
+          <h1 class="text-xl font-bold text-gray-800">Expenses</h1>
+          <p class="text-sm text-gray-500 mt-0.5">Salaries, equipment purchases, and other hospital expenses</p>
+        </div>
+        <button id="open-add-expense"
+          class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center gap-2 transition-colors shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Add Expense
+        </button>
+      </div>
+
+      <!-- Total Banner -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm px-5 py-4 mb-5 flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <p class="text-xs text-gray-500">Total Expenses</p>
+          <p class="text-2xl font-bold text-gray-800" id="grand-total">$0</p>
+        </div>
+        <div class="relative w-full sm:w-64">
+          <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input id="search-input" type="text" placeholder="Search by title…"
+            class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+        </div>
+      </div>
+
+      <!-- Expense Cards -->
+      <div id="expense-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+    </div>
+  </main>
+
+  <!-- â”€â”€ Add Expense Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <div id="add-expense-modal"
+    class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <div>
+          <h2 class="text-base font-bold text-gray-800">Add Expense</h2>
+          <p class="text-xs text-gray-400 mt-0.5">Record a new hospital expense</p>
+        </div>
+        <button id="close-add-expense" class="w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="px-6 py-5">
+        <form id="add-expense-form" class="space-y-4">
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-medium text-gray-600">Expense Title *</label>
+            <input id="exp-title" type="text" placeholder="e.g. New X-Ray Machine" required
+              class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-medium text-gray-600">Category *</label>
+            <select id="exp-category" required
+              class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50 text-gray-700">
+              <option value="">— Select —</option>
+              <option value="__new__">+ New Category…</option>
+            </select>
+          </div>
+          <div id="exp-new-category-wrap" class="hidden flex flex-col gap-1">
+            <label class="text-xs font-medium text-gray-600">New Category Name *</label>
+            <input id="exp-new-category" type="text" placeholder="e.g. Marketing"
+              class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1">
+              <label class="text-xs font-medium text-gray-600">Price ($) *</label>
+              <input id="exp-price" type="number" min="0" placeholder="e.g. 2500" required
+                class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-xs font-medium text-gray-600">Date *</label>
+              <input id="exp-date" type="date" required
+                class="px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-100">
+        <button id="cancel-add-expense" class="px-5 py-2 text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">Cancel</button>
+        <button id="submit-add-expense" class="px-5 py-2 text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 rounded-xl transition-colors shadow-sm flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Save Expense
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>const BASE = '../';</script>
+  <script src="../assets/js/patients-data.js"></script>
+  <script src="../assets/js/employees-data.js"></script>
+  <script src="../assets/js/expenses-data.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script>
+    function fmtDate(dt) { return new Date(dt).toLocaleDateString('en-US', { day:'2-digit', month:'short', year:'numeric' }); }
+
+    let CARD_CATEGORIES = ['Salary', 'Equipment', 'Utilities', 'Maintenance', 'Other'];
+    let salaryRoleFilter = '';
+
+    // Adds a category card if it doesn't already exist (case-insensitive), keeping "Other" last.
+    function addCategoryIfNew(cat) {
+      if (CARD_CATEGORIES.some(c => c.toLowerCase() === cat.toLowerCase())) return;
+      const otherIdx = CARD_CATEGORIES.indexOf('Other');
+      if (otherIdx === -1) CARD_CATEGORIES.push(cat);
+      else CARD_CATEGORIES.splice(otherIdx, 0, cat);
+    }
+
+    function populateCategorySelect() {
+      const select = document.getElementById('exp-category');
+      const existingOptions = CARD_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      select.innerHTML = `<option value="">— Select —</option>${existingOptions}<option value="__new__">+ New Category…</option>`;
+    }
+
+    // â”€â”€ Cards â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function renderCards() {
+      const search = document.getElementById('search-input').value.toLowerCase().trim();
+      const all = allExpenses();
+
+      document.getElementById('grand-total').textContent = `$${all.reduce((s, e) => s + e.amount, 0).toLocaleString()}`;
+
+      document.getElementById('expense-cards').innerHTML = CARD_CATEGORIES.map(cat => {
+        const c = catCfg(cat);
+        const categoryItems = all.filter(e => e.category === cat);
+        const total = categoryItems.reduce((s, e) => s + e.amount, 0);
+
+        let visible = categoryItems.filter(e => !search || e.title.toLowerCase().includes(search));
+        if (cat === 'Salary' && salaryRoleFilter) {
+          visible = visible.filter(e => e.role === salaryRoleFilter);
+        }
+
+        const roleFilterHtml = cat === 'Salary' ? `
+          <select class="salary-role-filter w-full mb-3 px-3 py-1.5 border border-gray-200 rounded-xl text-xs text-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50">
+            <option value="">All Staff</option>
+            ${ROLE_GROUPS.map(r => `<option value="${r}" ${salaryRoleFilter === r ? 'selected' : ''}>${r}</option>`).join('')}
+          </select>` : '';
+
+        const itemsHtml = visible.length ? visible.map(e => `
+          <div class="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
+            <div class="min-w-0 pr-2">
+              <p class="text-sm text-gray-700 truncate">${e.title}</p>
+              <p class="text-xs text-gray-400">${fmtDate(e.date)}</p>
+            </div>
+            <p class="text-sm font-semibold text-gray-800 whitespace-nowrap">$${e.amount.toLocaleString()}</p>
+          </div>`).join('') : `<p class="text-xs text-gray-400 text-center py-6">No entries</p>`;
+
+        return `
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col" data-category="${cat}">
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${c.cls}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">${c.icon}</svg>
+              </div>
+              <h3 class="font-semibold text-gray-800 text-sm">${cat}</h3>
+            </div>
+            <p class="text-lg font-bold text-gray-800">$${total.toLocaleString()}</p>
+          </div>
+          <p class="text-xs text-gray-400 mb-3">${categoryItems.length} entr${categoryItems.length === 1 ? 'y' : 'ies'}</p>
+          ${roleFilterHtml}
+          <div class="flex-1 overflow-y-auto max-h-56 pr-1">${itemsHtml}</div>
+          <form class="quick-add flex items-center gap-2 mt-3 pt-3 border-t border-gray-100">
+            <input type="text" placeholder="Custom title…" class="quick-add-title w-[600px] px-3 py-1.5 border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+            <input type="number" min="0" placeholder="Price" class="quick-add-price w-[145px] px-3 py-1.5 border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50"/>
+            <button type="submit" class="w-8 h-8 flex-shrink-0 bg-teal-600 hover:bg-teal-700 text-white rounded-xl flex items-center justify-center transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </button>
+          </form>
+        </div>`;
+      }).join('');
+    }
+
+    // â”€â”€ Card interactions (delegated) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    document.getElementById('expense-cards').addEventListener('change', e => {
+      if (e.target.classList.contains('salary-role-filter')) {
+        salaryRoleFilter = e.target.value;
+        renderCards();
+      }
+    });
+
+    document.getElementById('expense-cards').addEventListener('submit', e => {
+      if (!e.target.classList.contains('quick-add')) return;
+      e.preventDefault();
+      const card = e.target.closest('[data-category]');
+      const category = card.dataset.category;
+      const titleInput = e.target.querySelector('.quick-add-title');
+      const priceInput = e.target.querySelector('.quick-add-price');
+      const title = titleInput.value.trim();
+      const price = priceInput.value;
+
+      if (!title || !price || Number(price) <= 0) {
+        showToast('Enter a title and a valid price.', 'error');
+        return;
+      }
+
+      const entry = { title, category, date: new Date().toISOString().split('T')[0], amount: Number(price) };
+      if (category === 'Salary') entry.role = 'Other Staff';
+      EXPENSES.push(entry);
+
+      renderCards();
+      showToast(`"${title}" added to ${category}.`);
+    });
+
+    // â”€â”€ Add Expense Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function openAddExpense() {
+      document.getElementById('add-expense-form').reset();
+      populateCategorySelect();
+      document.getElementById('exp-new-category-wrap').classList.add('hidden');
+      document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('add-expense-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    document.getElementById('exp-category').addEventListener('change', e => {
+      document.getElementById('exp-new-category-wrap').classList.toggle('hidden', e.target.value !== '__new__');
+    });
+
+    function closeAddExpense() {
+      document.getElementById('add-expense-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('open-add-expense').addEventListener('click', openAddExpense);
+    document.getElementById('close-add-expense').addEventListener('click', closeAddExpense);
+    document.getElementById('cancel-add-expense').addEventListener('click', closeAddExpense);
+    document.getElementById('add-expense-modal').addEventListener('click', e => { if (e.target === document.getElementById('add-expense-modal')) closeAddExpense(); });
+
+    document.getElementById('submit-add-expense').addEventListener('click', () => {
+      const title = document.getElementById('exp-title').value.trim();
+      const price = document.getElementById('exp-price').value;
+      const date  = document.getElementById('exp-date').value;
+      let category = document.getElementById('exp-category').value;
+
+      if (category === '__new__') {
+        category = document.getElementById('exp-new-category').value.trim();
+      }
+
+      if (!title || !category || !price || !date) {
+        showToast('Please fill in all required fields.', 'error');
+        return;
+      }
+
+      addCategoryIfNew(category);
+
+      const entry = { title, category, date, amount: Number(price) };
+      if (category === 'Salary') entry.role = 'Other Staff';
+      EXPENSES.push(entry);
+
+      closeAddExpense();
+      renderCards();
+      showToast(`Expense "${title}" added successfully!`);
+    });
+
+    // â”€â”€ Toast â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    function showToast(msg, type = 'success') {
+      const isErr = type === 'error';
+      const t = document.createElement('div');
+      t.className = `fixed bottom-6 right-6 ${isErr ? 'bg-rose-700' : 'bg-gray-900'} text-white text-sm font-medium px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 z-50`;
+      t.innerHTML = `
+        <div class="w-6 h-6 ${isErr ? 'bg-rose-500' : 'bg-teal-500'} rounded-full flex items-center justify-center flex-shrink-0">
+          <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            ${isErr ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>' : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>'}
+          </svg>
+        </div>${msg}`;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 4000);
+    }
+
+    // â”€â”€ Escape â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAddExpense(); });
+
+    // â”€â”€ Init â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCards();
+      document.getElementById('search-input').addEventListener('input', renderCards);
+    });
+  </script>
+</body>
+</html>
